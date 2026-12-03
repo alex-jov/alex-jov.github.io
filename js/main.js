@@ -768,15 +768,22 @@ init();
 animate();
 
 
+// Seuil à 0 (et non un % de l'élément) : la section Portfolio est bien plus
+// haute que l'écran, un seuil en % n'était parfois jamais atteint.
 const reveals = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-        }
-    });
-}, { threshold: 0.15 });
-reveals.forEach(el => observer.observe(el));
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+    reveals.forEach(el => observer.observe(el));
+} else {
+    reveals.forEach(el => el.classList.add('visible'));
+}
 
 
 const navLinksAll = document.querySelectorAll('.nav-links a[href^="#"]');
